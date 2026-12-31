@@ -10,8 +10,9 @@ export async function GET(req: NextRequest) {
     return NextResponse.json("Missing Token", { status: 401 })
   }
 
-  const page: number = parseIntOrDefault(
-    req.nextUrl.searchParams.get("page"),
+  const offset: number = parseIntOrDefault(
+    req.nextUrl.searchParams.get("offset") ??
+      req.nextUrl.searchParams.get("page"),
     0
   )
   const status = req.nextUrl.searchParams.get("status") || undefined
@@ -23,7 +24,7 @@ export async function GET(req: NextRequest) {
   try {
     const animeList = await getUserAnimeList(token, {
       limit: limit,
-      offset: page,
+      offset: offset,
       status: status as AnimeWatchStatusType | undefined,
       sort: sort as AnimeListSort,
       fields: ["list_status"],
