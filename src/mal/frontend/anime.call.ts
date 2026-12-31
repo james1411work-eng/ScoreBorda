@@ -23,6 +23,8 @@ export async function clientGetAnimeList(
 /**
  * Fetches every page of the user's anime list and returns all entries.
  * Uses offset-based pagination, stopping when `paging.next` is absent.
+ * Also stops if `paging.next` repeats, so a server that ignores `offset`
+ * cannot keep the loop running forever.
  */
 export async function clientGetAllAnime(
   params: Omit<AnimeSearchParams, "offset"> = {}
@@ -30,11 +32,15 @@ export async function clientGetAllAnime(
   const limit = 1000
   const results: AnimeSearchResponse[] = []
   let offset = 0
+  let lastNext: string | undefined
 
   while (true) {
     const page = await clientGetAnimeList({ ...params, limit, offset })
+    const next = page.paging?.next
+    if (next && next === lastNext) break
     results.push(...page.data)
-    if (!page.paging?.next) break
+    if (!next) break
+    lastNext = next
     offset += limit
   }
 
